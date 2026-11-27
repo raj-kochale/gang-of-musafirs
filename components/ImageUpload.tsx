@@ -145,7 +145,7 @@ export default function ImageUpload({
                             Click to upload or drag & drop
                         </span>
                         <span style={{ fontSize: "0.7rem" }}>
-                            JPEG, PNG, WebP, GIF · Max 5 MB
+                            JPEG, PNG, WebP, GIF · Max 4 MB
                         </span>
                     </div>
                 )}
@@ -204,14 +204,19 @@ export function GalleryUpload({ images, onChange }: GalleryUploadProps) {
         async (files: FileList | File[]) => {
             setError("");
             setUploading(true);
+            const uploaded: string[] = [];
             try {
-                const formData = new FormData();
-                Array.from(files).forEach((f) => formData.append("files", f));
-                const res = await fetch("/api/upload", { method: "POST", body: formData });
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.error || "Upload failed");
-                if (data.urls?.length) onChange([...images, ...data.urls]);
+                for (const file of Array.from(files)) {
+                    const formData = new FormData();
+                    formData.append("files", file);
+                    const res = await fetch("/api/upload", { method: "POST", body: formData });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || `Upload failed for ${file.name}`);
+                    if (data.urls?.[0]) uploaded.push(data.urls[0]);
+                }
+                if (uploaded.length) onChange([...images, ...uploaded]);
             } catch (err) {
+                if (uploaded.length) onChange([...images, ...uploaded]);
                 setError(err instanceof Error ? err.message : "Upload failed");
             } finally {
                 setUploading(false);

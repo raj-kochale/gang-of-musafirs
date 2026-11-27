@@ -37,7 +37,7 @@ public/        → Static assets
 
 ## Production deployment
 
-Deploy as a Node.js application on a host with a persistent writable filesystem. The admin image upload endpoint writes to `public/uploads`; serverless hosts with ephemeral or read-only filesystems need an object-storage implementation before uploads will persist. Build with `npm run build` and run with `npm start`.
+The app can run as a Next.js deployment on Vercel. The admin image upload endpoint stores files in Vercel Blob in production and uses `public/uploads` locally. Create a Blob store for the Vercel project and configure its `BLOB_READ_WRITE_TOKEN` before using admin uploads. Uploads are limited to 4 MB per request to fit the server upload limit. Build with `npm run build` and run with `npm start` for a Node.js host.
 
 Before exposing the site publicly:
 
@@ -45,6 +45,6 @@ Before exposing the site publicly:
 2. Use a long random `AUTH_SECRET`, set the canonical `AUTH_URL`, add the production callback URL (`https://your-domain.example/api/auth/callback/google`) to Google OAuth, and restrict `ADMIN_EMAILS` to trusted administrators.
 3. Use a MongoDB Atlas database with network access limited to the application host where possible. Keep the live Razorpay keys and email app password private; never prefix secrets with `NEXT_PUBLIC_`.
 4. Configure the domain and HTTPS at the host. The app enables HSTS in production.
-5. Run `npm run build` before release. Configure a persistent volume for `public/uploads` and back it up, or replace the local upload handler with durable object storage.
+5. Create a Vercel Blob store and set `BLOB_READ_WRITE_TOKEN` in the project environment so uploaded images persist after deployment.
 
 `AUTH_SECRET`, `AUTH_URL`, `MONGODB_URI`, Google OAuth credentials, `ADMIN_EMAILS`, `ADMIN_PASSWORD`, and both Razorpay keys are required for the full production feature set. Email and analytics settings are optional. The site can render some static catalog content without MongoDB, but booking, admin, and login features require the production services above.
