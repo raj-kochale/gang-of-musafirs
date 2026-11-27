@@ -13,6 +13,12 @@ const quickLinks = [
   { label: "Contact Us", href: "/contact" },
 ];
 
+const policyLinks = [
+  { label: "Privacy Policy", href: "/privacy-policy" },
+  { label: "Terms & Conditions", href: "/terms-and-conditions" },
+  { label: "Disclaimer", href: "/disclaimer" },
+];
+
 const socials = [
   {
     icon: Instagram,
@@ -238,11 +244,11 @@ export default function Footer() {
           <p style={{ color: "var(--color-muted)", fontSize: "0.8rem" }}>
             © {new Date().getFullYear()} GangOfMusafirs. All rights reserved.
           </p>
-          <div style={{ display: "flex", gap: "1.5rem" }}>
-            {["Privacy Policy", "Terms of Service"].map((item) => (
-              <a
-                key={item}
-                href="#"
+          <nav aria-label="Legal policies" style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem" }}>
+            {policyLinks.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
                 style={{
                   color: "var(--color-muted)",
                   fontSize: "0.8rem",
@@ -256,10 +262,10 @@ export default function Footer() {
                   ((e.target as HTMLElement).style.color = "var(--color-muted)")
                 }
               >
-                {item}
-              </a>
+                {item.label}
+              </Link>
             ))}
-          </div>
+          </nav>
         </div>
       </div>
     </footer>

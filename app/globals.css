@@ -127,6 +127,68 @@ h6 {
   padding-bottom: 5rem;
 }
 
+.legal-hero {
+  padding: clamp(7rem, 14vw, 10rem) 0 3rem;
+  background: linear-gradient(135deg, var(--color-bg) 0%, var(--color-primary-light) 100%);
+}
+
+.legal-hero h1 {
+  margin-top: 1.25rem;
+  color: var(--color-text);
+  font-size: clamp(2.25rem, 6vw, 3.75rem);
+  line-height: 1.08;
+}
+
+.legal-hero p {
+  max-width: 760px;
+  margin-top: 1rem;
+  color: var(--color-muted);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.legal-hero small {
+  display: block;
+  margin-top: 1rem;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.legal-document {
+  max-width: 900px;
+  padding-top: 3rem;
+  padding-bottom: 5rem;
+  color: var(--color-text);
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+.legal-document h2 {
+  margin: 2.25rem 0 0.65rem;
+  color: var(--color-text);
+  font-size: 1.35rem;
+}
+
+.legal-document p,
+.legal-document ul {
+  margin: 0 0 1rem;
+  color: var(--color-muted);
+}
+
+.legal-document ul {
+  padding-left: 1.4rem;
+}
+
+.legal-document li {
+  padding-left: 0.25rem;
+  margin: 0.4rem 0;
+}
+
+.legal-document a {
+  color: var(--color-terracotta);
+  text-underline-offset: 0.18em;
+}
+
 @media (max-width: 768px) {
   .section-padding {
     padding-top: 3rem;
