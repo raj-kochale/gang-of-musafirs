@@ -1,8 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimit } from "@/lib/rateLimit";
+import { createAdminToken } from "@/lib/adminToken";
+
+const limiter = rateLimit({ interval: 15 * 60_000, max: 5 });
 
 export async function POST(req: NextRequest) {
     try {
-        const { password } = await req.json();
+        if (!limiter.check(req).success) {
+            return NextResponse.json({ error: "Too many attempts. Please wait and try again." }, { status: 429 });
+        }
+        const body = await req.json();
+        const password = typeof body?.password === "string" ? body.password : "";
         const adminPassword = process.env.ADMIN_PASSWORD;
 
         if (!adminPassword) {
@@ -16,13 +24,10 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: "Invalid password" }, { status: 401 });
         }
 
-        // Generate token: SHA-256(password + salt)
-        const encoder = new TextEncoder();
-        const data = encoder.encode(adminPassword + "-gangofmusafirs-admin");
-        const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-        const token = Array.from(new Uint8Array(hashBuffer))
-            .map((b) => b.toString(16).padStart(2, "0"))
-            .join("");
+        const token = await createAdminToken();
+        if (!token) {
+            return NextResponse.json({ error: "Admin session signing is not configured." }, { status: 500 });
+        }
 
         const response = NextResponse.json({ success: true });
         response.cookies.set("admin_token", token, {

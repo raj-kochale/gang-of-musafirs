@@ -5,6 +5,7 @@ import { MongoDBAdapter } from "@auth/mongodb-adapter";
 import clientPromise from "./mongoClient";
 import { connectDB } from "./mongodb";
 import Otp from "./models/Otp";
+import { ObjectId } from "mongodb";
 
 /** Emails that are auto-assigned the "admin" role */
 function getAdminEmails(): string[] {
@@ -120,9 +121,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       // Mark email as verified when linking Google account
       const client = await clientPromise;
       const db = client.db();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       await db.collection("users").updateOne(
-        { _id: user.id as any },
+        { _id: new ObjectId(user.id) },
         { $set: { emailVerified: new Date() } }
       );
     },

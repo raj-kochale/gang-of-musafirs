@@ -14,7 +14,7 @@ import {
     AlertTriangle,
     Check,
 } from "lucide-react";
-import Link from "next/link";
+import Image from "next/image";
 import AdminNav from "@/components/AdminNav";
 import ImageUpload, { GalleryUpload } from "@/components/ImageUpload";
 
@@ -101,8 +101,18 @@ export default function AdminDashboard() {
     }, []);
 
     useEffect(() => {
-        fetchPackages();
-    }, [fetchPackages]);
+        let active = true;
+        fetch("/api/packages")
+            .then((res) => res.json())
+            .then((data) => {
+                if (!active) return;
+                setPackages(data.packages || []);
+                setDataSource(data.source || "unknown");
+            })
+            .catch(() => { if (active) showToast("Failed to load packages", "error"); })
+            .finally(() => { if (active) setLoading(false); });
+        return () => { active = false; };
+    }, []);
 
     /* ── Seed static data to DB ── */
     const handleSeed = async () => {
@@ -418,9 +428,11 @@ export default function AdminDashboard() {
                                             flexShrink: 0,
                                         }}
                                     >
-                                        <img
+                                        <Image
                                             src={pkg.coverImage}
                                             alt={pkg.name}
+                                            width={90}
+                                            height={65}
                                             style={{ width: "100%", height: "100%", objectFit: "cover" }}
                                         />
                                     </div>

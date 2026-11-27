@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
+import { verifyAdminToken } from "@/lib/adminToken";
 
 /**
  * Validate the legacy admin_token cookie (SHA-256 of password + salt).
@@ -8,19 +9,7 @@ import { auth } from "@/lib/auth";
  */
 async function hasValidAdminToken(request: NextRequest): Promise<boolean> {
     const token = request.cookies.get("admin_token")?.value;
-    if (!token) return false;
-
-    const adminPassword = process.env.ADMIN_PASSWORD;
-    if (!adminPassword) return false;
-
-    const encoder = new TextEncoder();
-    const data = encoder.encode(adminPassword + "-gangofmusafirs-admin");
-    const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-    const expectedToken = Array.from(new Uint8Array(hashBuffer))
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("");
-
-    return token === expectedToken;
+    return verifyAdminToken(token);
 }
 
 export async function proxy(request: NextRequest) {
@@ -53,23 +42,23 @@ export async function proxy(request: NextRequest) {
         return NextResponse.next();
     }
 
-    // ── Admin API routes (write operations) ──
-    if (pathname.startsWith("/api/packages") || pathname.startsWith("/api/blog")) {
-        if (request.method !== "GET") {
-            const session = await auth();
-            if (!session?.user || session.user.role !== "admin") {
-                if (!(await hasValidAdminToken(request))) {
-                    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-                }
-            }
-        }
-        return NextResponse.next();
-    }
+    // ── Protected administration APIs ──
+    const adminApi = pathname.startsWith("/api/packages") ||
+        pathname.startsWith("/api/blog") ||
+        pathname.startsWith("/api/inquiries") ||
+        pathname === "/api/upload" ||
+        (pathname.startsWith("/api/bookings") && pathname !== "/api/bookings/create-order" && pathname !== "/api/bookings/verify");
 
-    // ── Upload endpoint ──
-    if (pathname === "/api/upload") {
+    if (adminApi) {
         const session = await auth();
-        if (!session?.user || session.user.role !== "admin") {
+        const isAdmin = session?.user?.role === "admin";
+
+        // The customer booking list may only return the signed-in user's own records.
+        const ownBookingsRequest = pathname === "/api/bookings" && request.method === "GET" &&
+            !!session?.user?.email &&
+            request.nextUrl.searchParams.get("email")?.toLowerCase() === session.user.email.toLowerCase();
+
+        if (!isAdmin && !ownBookingsRequest) {
             if (!(await hasValidAdminToken(request))) {
                 return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
             }
@@ -85,6 +74,9 @@ export const config = {
         "/admin/:path*",
         "/api/packages/:path*",
         "/api/blog/:path*",
+        "/api/inquiries/:path*",
+        "/api/bookings",
+        "/api/bookings/:path*",
         "/api/upload",
     ],
 };

@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import getRazorpay from "@/lib/razorpay";
 import Booking from "@/lib/models/Booking";
+import PackageModel from "@/lib/models/Package";
+import { packages as staticPackages } from "@/lib/data";
 import { rateLimit } from "@/lib/rateLimit";
 import {
     sanitizeString,
@@ -37,11 +39,8 @@ export async function POST(req: NextRequest) {
         const phone = normalizePhone(sanitizeString(body.phone));
         const travelDate = sanitizeString(body.travelDate);
         const specialRequests = sanitizeString(body.specialRequests || "");
-        const packageId = sanitizeString(body.packageId);
         const packageSlug = sanitizeString(body.packageSlug);
-        const packageName = sanitizeString(body.packageName);
         const travelers = Number(body.travelers);
-        const pricePerPerson = Number(body.pricePerPerson);
 
         // Sanitize traveler names array
         const rawNames = Array.isArray(rawBody.travelerNames) ? rawBody.travelerNames : [];
@@ -55,12 +54,9 @@ export async function POST(req: NextRequest) {
             !fullName ||
             !email ||
             !phone ||
-            !travelers ||
             !travelDate ||
-            !packageId ||
             !packageSlug ||
-            !packageName ||
-            !pricePerPerson
+            !travelers
         ) {
             return NextResponse.json(
                 { error: "All fields are required" },
@@ -84,9 +80,20 @@ export async function POST(req: NextRequest) {
         if (!isValidTravelers(travelers)) {
             return NextResponse.json({ error: "Travelers must be between 1 and 100." }, { status: 400 });
         }
-        if (pricePerPerson <= 0 || pricePerPerson > 10_000_000) {
-            return NextResponse.json({ error: "Invalid price." }, { status: 400 });
+        // Never accept the amount or product name from the browser. Resolve the
+        // current, active package on the server before creating a payable order.
+        const db = await connectDB();
+        if (process.env.MONGODB_URI && !db) {
+            return NextResponse.json({ error: "Booking service is temporarily unavailable." }, { status: 503 });
         }
+        const dbPackage = db ? await PackageModel.findOne({ slug: packageSlug, isActive: true }).lean() : null;
+        const pkg = dbPackage ?? staticPackages.find((item) => item.slug === packageSlug);
+        if (!pkg || !Number.isFinite(pkg.price) || pkg.price <= 0) {
+            return NextResponse.json({ error: "This trip is unavailable for booking." }, { status: 404 });
+        }
+        const packageId = "_id" in pkg ? String(pkg._id) : pkg.id;
+        const packageName = pkg.name;
+        const pricePerPerson = pkg.price;
 
         const totalAmount = pricePerPerson * travelers;
         const amountInPaise = Math.round(totalAmount * 100);
@@ -107,7 +114,6 @@ export async function POST(req: NextRequest) {
         });
 
         // Connect to DB and create booking record
-        await connectDB();
         const booking = await Booking.create({
             fullName,
             email,

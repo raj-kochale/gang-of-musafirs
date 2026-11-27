@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, useCallback, Suspense } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useEffect, useState, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -41,7 +41,6 @@ export default function BookPage() {
 
 function BookContent() {
     const searchParams = useSearchParams();
-    const router = useRouter();
     const slug = searchParams.get("package");
 
     const [pkg, setPkg] = useState<Package | null>(null);
@@ -80,24 +79,19 @@ function BookContent() {
         });
     };
 
-    /* ── Fetch package ── */
-    const fetchPackage = useCallback(async () => {
-        if (!slug) return;
-        try {
-            const res = await fetch("/api/packages");
-            const data = await res.json();
-            const found = data.packages?.find((p: Package) => p.slug === slug);
-            if (found) setPkg(found);
-        } catch {
-            /* ignore */
-        } finally {
-            setLoading(false);
-        }
-    }, [slug]);
-
     useEffect(() => {
-        fetchPackage();
-    }, [fetchPackage]);
+        if (!slug) return;
+        let active = true;
+        fetch("/api/packages")
+            .then((res) => res.json())
+            .then((data) => {
+                const found = data.packages?.find((pkg: Package) => pkg.slug === slug);
+                if (active && found) setPkg(found);
+            })
+            .catch(() => { /* preserve the selected package fallback */ })
+            .finally(() => { if (active) setLoading(false); });
+        return () => { active = false; };
+    }, [slug]);
 
     /* ── Load Razorpay script ── */
     useEffect(() => {

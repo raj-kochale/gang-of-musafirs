@@ -69,8 +69,13 @@ export default function AdminBookingsPage() {
     }, []);
 
     useEffect(() => {
-        fetchBookings();
-    }, [fetchBookings]);
+        let active = true;
+        fetch("/api/bookings")
+            .then((res) => res.json())
+            .then((data) => { if (active) setBookings(data.bookings || []); })
+            .finally(() => { if (active) setLoading(false); });
+        return () => { active = false; };
+    }, []);
 
     const updateStatus = async (id: string, status: string) => {
         setUpdating(id);

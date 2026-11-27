@@ -12,7 +12,7 @@ import {
   Globe2,
   ChevronRight,
 } from "lucide-react";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PackageCard from "@/components/PackageCard";
@@ -24,17 +24,16 @@ import type { Package } from "@/lib/data";
 export default function HomePage() {
   const [packages, setPackages] = useState<Package[]>(staticPackages);
 
-  const fetchPackages = useCallback(async () => {
-    try {
-      const res = await fetch("/api/packages");
-      const data = await res.json();
-      if (data.packages?.length > 0) setPackages(data.packages);
-    } catch {
-      // keep static fallback
-    }
+  useEffect(() => {
+    let active = true;
+    fetch("/api/packages")
+      .then((res) => res.json())
+      .then((data) => {
+        if (active && data.packages?.length > 0) setPackages(data.packages);
+      })
+      .catch(() => { /* keep static fallback */ });
+    return () => { active = false; };
   }, []);
-
-  useEffect(() => { fetchPackages(); }, [fetchPackages]);
 
   const featured = packages.slice(0, 4);
 

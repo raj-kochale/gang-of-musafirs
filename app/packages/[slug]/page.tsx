@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { notFound } from "next/navigation";
 import { use } from "react";
 import Link from "next/link";
@@ -52,22 +52,19 @@ export default function PackageDetailPage({
     return () => { document.body.style.overflow = ""; };
   }, [lightbox]);
 
-  const fetchPackage = useCallback(async () => {
-    try {
-      const res = await fetch("/api/packages");
-      const data = await res.json();
-      if (data.packages?.length > 0) {
-        const found = data.packages.find((p: Package) => p.slug === slug);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/packages")
+      .then((res) => res.json())
+      .then((data) => {
+        if (!active || !data.packages?.length) return;
+        const found = data.packages.find((item: Package) => item.slug === slug);
         if (found) setPkg(found);
-      }
-    } catch {
-      // keep static fallback
-    } finally {
-      setLoading(false);
-    }
+      })
+      .catch(() => { /* keep static fallback */ })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, [slug]);
-
-  useEffect(() => { fetchPackage(); }, [fetchPackage]);
 
   if (loading) {
     return (

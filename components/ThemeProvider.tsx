@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useContext, useSyncExternalStore, ReactNode } from "react";
 
 type Theme = "light" | "dark";
 
@@ -14,37 +14,32 @@ const ThemeCtx = createContext<{
 
 export const useTheme = () => useContext(ThemeCtx);
 
-export default function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("light");
-  const [mounted, setMounted] = useState(false);
+function subscribeToTheme(onChange: () => void) {
+  window.addEventListener("gom-theme-change", onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener("gom-theme-change", onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
 
-  useEffect(() => {
-    const stored = localStorage.getItem("gom-theme") as Theme | null;
-    const preferred =
-      stored ||
-      (window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light");
-    setTheme(preferred);
-    document.documentElement.setAttribute("data-theme", preferred);
-    setMounted(true);
-  }, []);
+function getThemeSnapshot(): Theme {
+  return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+}
+
+function getServerThemeSnapshot(): Theme {
+  return "light";
+}
+
+export default function ThemeProvider({ children }: { children: ReactNode }) {
+  const theme = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
 
   const toggle = () => {
     const next = theme === "light" ? "dark" : "light";
-    setTheme(next);
     document.documentElement.setAttribute("data-theme", next);
     localStorage.setItem("gom-theme", next);
+    window.dispatchEvent(new Event("gom-theme-change"));
   };
-
-  // Prevent flash of wrong theme
-  if (!mounted) {
-    return (
-      <ThemeCtx.Provider value={{ theme: "light", toggle }}>
-        {children}
-      </ThemeCtx.Provider>
-    );
-  }
 
   return (
     <ThemeCtx.Provider value={{ theme, toggle }}>

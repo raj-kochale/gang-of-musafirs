@@ -6,7 +6,6 @@ import {
     MessageSquare,
     AlertTriangle,
     Check,
-    X,
     Trash2,
     Phone,
     Mail,
@@ -72,8 +71,14 @@ export default function AdminInquiriesPage() {
     }, []);
 
     useEffect(() => {
-        fetchInquiries();
-    }, [fetchInquiries]);
+        let active = true;
+        fetch("/api/inquiries")
+            .then((res) => res.json())
+            .then((data) => { if (active) setInquiries(data.inquiries || []); })
+            .catch(() => { if (active) showToast("Failed to load inquiries", "error"); })
+            .finally(() => { if (active) setLoading(false); });
+        return () => { active = false; };
+    }, []);
 
     const updateStatus = async (id: string, status: string) => {
         try {

@@ -1,21 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useTheme } from "./ThemeProvider";
 import { Sun, Moon } from "lucide-react";
 
 export default function ThemeToggle() {
   const { theme, toggle } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // Derive label only after mount so server/client match
-  const ariaLabel = mounted
-    ? `Switch to ${theme === "light" ? "dark" : "light"} mode`
-    : "Toggle theme";
+  const ariaLabel = `Switch to ${theme === "light" ? "dark" : "light"} mode`;
 
   return (
     <button
@@ -47,7 +37,7 @@ export default function ThemeToggle() {
         (e.currentTarget as HTMLElement).style.color = "var(--color-muted)";
       }}
     >
-      {!mounted ? null : theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
+      {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
     </button>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import Navbar from "@/components/Navbar";
@@ -18,17 +18,16 @@ function PackagesContent() {
   const [active, setActive] = useState(initialCat);
   const [packages, setPackages] = useState<Package[]>(staticPackages);
 
-  const fetchPackages = useCallback(async () => {
-    try {
-      const res = await fetch("/api/packages");
-      const data = await res.json();
-      if (data.packages?.length > 0) setPackages(data.packages);
-    } catch {
-      // keep static fallback
-    }
+  useEffect(() => {
+    let active = true;
+    fetch("/api/packages")
+      .then((res) => res.json())
+      .then((data) => {
+        if (active && data.packages?.length > 0) setPackages(data.packages);
+      })
+      .catch(() => { /* keep static fallback */ });
+    return () => { active = false; };
   }, []);
-
-  useEffect(() => { fetchPackages(); }, [fetchPackages]);
 
   const filtered = useMemo(
     () =>

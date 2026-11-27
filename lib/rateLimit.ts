@@ -25,14 +25,7 @@ export function rateLimit(opts: Options = {}) {
     const interval = opts.interval ?? 60_000;
     const max = opts.max ?? 10;
     const store = new Map<string, Entry>();
-
-    // Periodic cleanup (every 2× interval)
-    setInterval(() => {
-        const now = Date.now();
-        for (const [key, entry] of store) {
-            if (entry.resetAt < now) store.delete(key);
-        }
-    }, interval * 2);
+    let lastCleanup = 0;
 
     return {
         /**
@@ -40,15 +33,28 @@ export function rateLimit(opts: Options = {}) {
          * `{ success: false }` if exceeded.
          */
         check(req: Request): { success: boolean } {
-            const forwarded =
+            // x-real-ip is set by common reverse proxies. Do not trust the first
+            // x-forwarded-for entry: clients can supply that header themselves.
+            const forwarded = req.headers.get("x-real-ip") ??
                 req.headers.get("x-forwarded-for") ??
-                req.headers.get("x-real-ip") ??
                 "unknown";
             const ip = forwarded.split(",")[0].trim();
             const now = Date.now();
 
+            // Opportunistic cleanup avoids background timers in serverless runtimes.
+            if (now - lastCleanup >= interval) {
+                for (const [key, entry] of store) {
+                    if (entry.resetAt < now) store.delete(key);
+                }
+                lastCleanup = now;
+            }
+
             let entry = store.get(ip);
             if (!entry || entry.resetAt < now) {
+                if (store.size >= 10_000) {
+                    const oldestKey = store.keys().next().value;
+                    if (oldestKey) store.delete(oldestKey);
+                }
                 entry = { count: 0, resetAt: now + interval };
                 store.set(ip, entry);
             }

@@ -14,9 +14,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!pkg) {
     // Try fetching from API at build time
     try {
-      const base = process.env.AUTH_URL || process.env.VERCEL_URL
-        ? `https://${process.env.VERCEL_URL}`
-        : "http://localhost:3000";
+      const configuredUrl = process.env.AUTH_URL;
+      const base = configuredUrl
+        ? configuredUrl.replace(/\/$/, "")
+        : process.env.VERCEL_URL
+          ? `https://${process.env.VERCEL_URL}`
+          : "http://localhost:3000";
       const res = await fetch(`${base}/api/packages`, { next: { revalidate: 3600 } });
       const data = await res.json();
       const found = data.packages?.find((p: { slug: string }) => p.slug === slug);

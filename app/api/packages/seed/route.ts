@@ -22,9 +22,8 @@ export async function POST() {
             });
         }
 
-        // Remove the static `id` field before inserting
-        const toInsert = staticPackages.map(({ id, ...rest }) => rest);
-        const inserted = await PackageModel.insertMany(toInsert);
+        // Mongoose's strict schema drops the static-only `id` field.
+        const inserted = await PackageModel.insertMany(staticPackages);
 
         return NextResponse.json({
             message: `Successfully seeded ${inserted.length} packages`,

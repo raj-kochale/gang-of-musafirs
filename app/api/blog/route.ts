@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import BlogPost from "@/lib/models/BlogPost";
+import { auth } from "@/lib/auth";
 
 // GET all blog posts
 export async function GET(req: NextRequest) {
@@ -14,8 +15,12 @@ export async function GET(req: NextRequest) {
         }
 
         const { searchParams } = new URL(req.url);
-        const publishedOnly = searchParams.get("published") === "true";
-        const filter = publishedOnly ? { isPublished: true } : {};
+        const session = await auth();
+        const isAdmin = session?.user?.role === "admin";
+        // Drafts are private even when a caller omits the published parameter.
+        const filter = isAdmin && searchParams.get("published") !== "true"
+            ? {}
+            : { isPublished: true };
 
         const posts = await BlogPost.find(filter)
             .sort({ createdAt: -1 })

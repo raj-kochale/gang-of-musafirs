@@ -75,8 +75,14 @@ export default function AdminBlogPage() {
     }, []);
 
     useEffect(() => {
-        fetchPosts();
-    }, [fetchPosts]);
+        let active = true;
+        fetch("/api/blog")
+            .then((res) => res.json())
+            .then((data) => { if (active) setPosts(data.posts || []); })
+            .catch(() => { if (active) showToast("Failed to load posts", "error"); })
+            .finally(() => { if (active) setLoading(false); });
+        return () => { active = false; };
+    }, []);
 
     /* ── Open form ── */
     const openCreate = () => {

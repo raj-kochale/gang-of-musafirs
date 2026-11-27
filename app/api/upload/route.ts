@@ -5,7 +5,12 @@ import { existsSync } from "fs";
 
 // Max file size: 5MB
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"];
+const EXTENSIONS: Record<string, string> = {
+    "image/jpeg": ".jpg",
+    "image/png": ".png",
+    "image/webp": ".webp",
+    "image/gif": ".gif",
+};
 
 export async function POST(req: NextRequest) {
     try {
@@ -26,9 +31,10 @@ export async function POST(req: NextRequest) {
 
         for (const file of files) {
             // Validate type
-            if (!ALLOWED_TYPES.includes(file.type)) {
+            const safeExtension = EXTENSIONS[file.type];
+            if (!safeExtension) {
                 return NextResponse.json(
-                    { error: `Invalid file type: ${file.type}. Allowed: JPEG, PNG, WebP, GIF, SVG` },
+                    { error: `Invalid file type: ${file.type}. Allowed: JPEG, PNG, WebP, GIF` },
                     { status: 400 }
                 );
             }
@@ -42,12 +48,11 @@ export async function POST(req: NextRequest) {
             }
 
             // Generate unique filename
-            const ext = path.extname(file.name) || `.${file.type.split("/")[1]}`;
             const baseName = path
-                .basename(file.name, ext)
+                .basename(file.name, path.extname(file.name))
                 .replace(/[^a-zA-Z0-9_-]/g, "_")
                 .substring(0, 50);
-            const uniqueName = `${baseName}_${Date.now()}${ext}`;
+            const uniqueName = `${baseName}_${Date.now()}${safeExtension}`;
 
             // Write to disk
             const bytes = await file.arrayBuffer();

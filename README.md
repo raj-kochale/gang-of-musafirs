@@ -1,12 +1,12 @@
 # GangOfMusafirs — Website
 
-Next.js 16 full-stack travel booking platform. See the [root README](../README.md) for full documentation.
+Next.js 16 full-stack travel booking platform.
 
 ## Quick Start
 
 ```bash
-npm install --legacy-peer-deps
-cp .env.local.example .env.local   # then fill in your keys
+npm ci
+cp .env.example .env.local         # then fill in your keys
 npm run dev                        # http://localhost:3000
 ```
 
@@ -35,6 +35,16 @@ public/        → Static assets
 **Dynamic pages:** `/packages/[slug]`, `/blog`, `/blog/[slug]`
 **API endpoints:** `/api/packages`, `/api/inquiry`, `/api/bookings/*`, `/api/blog/*`, `/api/auth/*`
 
-## Environment Variables
+## Production deployment
 
-See [root README](../README.md#2-configure-environment-variables) for the full `.env.local` template.
+Deploy as a Node.js application on a host with a persistent writable filesystem. The admin image upload endpoint writes to `public/uploads`; serverless hosts with ephemeral or read-only filesystems need an object-storage implementation before uploads will persist. Build with `npm run build` and run with `npm start`.
+
+Before exposing the site publicly:
+
+1. Copy `.env.example` to `.env.local` for local setup, then add the same values as encrypted environment variables in the hosting provider.
+2. Use a long random `AUTH_SECRET`, set the canonical `AUTH_URL`, add the production callback URL (`https://your-domain.example/api/auth/callback/google`) to Google OAuth, and restrict `ADMIN_EMAILS` to trusted administrators.
+3. Use a MongoDB Atlas database with network access limited to the application host where possible. Keep the live Razorpay keys and email app password private; never prefix secrets with `NEXT_PUBLIC_`.
+4. Configure the domain and HTTPS at the host. The app enables HSTS in production.
+5. Run `npm run build` before release. Configure a persistent volume for `public/uploads` and back it up, or replace the local upload handler with durable object storage.
+
+`AUTH_SECRET`, `AUTH_URL`, `MONGODB_URI`, Google OAuth credentials, `ADMIN_EMAILS`, `ADMIN_PASSWORD`, and both Razorpay keys are required for the full production feature set. Email and analytics settings are optional. The site can render some static catalog content without MongoDB, but booking, admin, and login features require the production services above.
