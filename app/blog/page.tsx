@@ -1,5 +1,4 @@
-import { connectDB } from "@/lib/mongodb";
-import BlogPostModel from "@/lib/models/BlogPost";
+import { getPublishedBlogPosts } from "@/lib/publicContent";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BlogCard from "@/components/BlogCard";
@@ -8,18 +7,9 @@ import { MessageCircle } from "lucide-react";
 export const dynamic = "force-dynamic";
 
 export default async function BlogPage() {
-    await connectDB();
-
-    const posts = await BlogPostModel.find({ isPublished: true })
-        .sort({ publishedAt: -1 })
-        .lean();
-
-    const serialized = posts.map((p) => ({
-        ...p,
-        _id: String(p._id),
-        publishedAt: p.publishedAt?.toISOString() || new Date().toISOString(),
-        createdAt: p.createdAt.toISOString(),
-        updatedAt: p.updatedAt.toISOString(),
+    const serialized = (await getPublishedBlogPosts()).map((post) => ({
+        ...post,
+        publishedAt: post.publishedAt ?? post.createdAt,
     }));
 
     return (

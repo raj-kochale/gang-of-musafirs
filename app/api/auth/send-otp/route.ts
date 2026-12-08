@@ -5,10 +5,10 @@ import nodemailer from "nodemailer";
 import { rateLimit } from "@/lib/rateLimit";
 import { sanitizeString, isValidEmail } from "@/lib/sanitize";
 
-const limiter = rateLimit({ max: 5, interval: 60_000 }); // 5 requests per minute per IP
+const limiter = rateLimit({ max: 5, interval: 60_000, prefix: "otp-send" }); // 5 requests per minute per IP
 
 export async function POST(req: NextRequest) {
-  if (!limiter.check(req).success) {
+  if (!(await limiter.check(req)).success) {
     return NextResponse.json(
       { error: "Too many requests. Please wait a minute." },
       { status: 429 }

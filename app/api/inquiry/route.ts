@@ -13,7 +13,7 @@ import {
     normalizePhone,
 } from "@/lib/sanitize";
 
-const limiter = rateLimit({ interval: 60_000, max: 5 });
+const limiter = rateLimit({ interval: 60_000, max: 5, prefix: "inquiry" });
 
 async function sendEmailNotification(data: {
     fullName: string;
@@ -118,7 +118,7 @@ async function sendUserConfirmation(data: {
 }
 
 export async function POST(req: NextRequest) {
-    const { success } = limiter.check(req);
+    const { success } = await limiter.check(req);
     if (!success) {
         return NextResponse.json(
             { error: "Too many requests. Please try again later." },

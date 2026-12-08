@@ -18,6 +18,7 @@ npm run dev                        # http://localhost:3000
 | `npm run build` | Production build |
 | `npm start` | Start production server |
 | `npm run lint` | Run ESLint |
+| `npm test` | Run unit tests |
 
 ## Key Directories
 
@@ -38,6 +39,8 @@ public/        → Static assets
 ## Production deployment
 
 The app can run as a Next.js deployment on Vercel. The admin image upload endpoint stores files in Vercel Blob in production and uses `public/uploads` locally. Create a Blob store for the Vercel project and configure its `BLOB_READ_WRITE_TOKEN` before using admin uploads. Uploads are limited to 4 MB per request to fit the server upload limit. Build with `npm run build` and run with `npm start` for a Node.js host.
+
+Public package listings and published blog posts use Upstash Redis when `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are configured. Cached content lives for five minutes and is invalidated after admin content changes. Booking, inquiry, authentication, and payment data remain uncached. Redis also provides shared rate limits across Vercel instances; if Redis is unavailable or not configured, reads fall back to MongoDB and rate limits fall back to per-instance memory. Install Upstash Redis from the Vercel Marketplace to provide the two Redis environment variables.
 
 Before exposing the site publicly:
 

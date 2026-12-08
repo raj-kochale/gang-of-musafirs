@@ -16,14 +16,14 @@ import {
     normalizePhone,
 } from "@/lib/sanitize";
 
-const limiter = rateLimit({ interval: 60_000, max: 5 });
+const limiter = rateLimit({ interval: 60_000, max: 5, prefix: "booking-create" });
 
 /**
  * POST /api/bookings/create-order
  * Creates a Razorpay order and a pending Booking document.
  */
 export async function POST(req: NextRequest) {
-    const { success } = limiter.check(req);
+    const { success } = await limiter.check(req);
     if (!success) {
         return NextResponse.json(
             { error: "Too many requests. Please try again later." },

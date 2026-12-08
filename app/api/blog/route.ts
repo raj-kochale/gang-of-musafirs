@@ -2,27 +2,25 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import BlogPost from "@/lib/models/BlogPost";
 import { auth } from "@/lib/auth";
+import { getPublishedBlogPosts, invalidatePublicBlogPosts } from "@/lib/publicContent";
 
 // GET all blog posts
 export async function GET(req: NextRequest) {
     try {
-        const db = await connectDB();
-        if (!db) {
-            return NextResponse.json(
-                { error: "Database not connected" },
-                { status: 503 }
-            );
-        }
-
         const { searchParams } = new URL(req.url);
         const session = await auth();
         const isAdmin = session?.user?.role === "admin";
-        // Drafts are private even when a caller omits the published parameter.
-        const filter = isAdmin && searchParams.get("published") !== "true"
-            ? {}
-            : { isPublished: true };
+        if (!isAdmin || searchParams.get("published") === "true") {
+            return NextResponse.json({ posts: await getPublishedBlogPosts() });
+        }
 
-        const posts = await BlogPost.find(filter)
+        const db = await connectDB();
+        if (!db) {
+            return NextResponse.json({ error: "Database not connected" }, { status: 503 });
+        }
+
+        // Drafts are private even when a caller omits the published parameter.
+        const posts = await BlogPost.find({})
             .sort({ createdAt: -1 })
             .lean();
 
@@ -66,6 +64,7 @@ export async function POST(req: NextRequest) {
         }
 
         const post = await BlogPost.create(body);
+        await invalidatePublicBlogPosts([post.slug]);
         return NextResponse.json(
             { post: { ...post.toObject(), _id: String(post._id) } },
             { status: 201 }

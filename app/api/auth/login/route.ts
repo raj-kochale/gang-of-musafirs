@@ -2,11 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { rateLimit } from "@/lib/rateLimit";
 import { createAdminToken } from "@/lib/adminToken";
 
-const limiter = rateLimit({ interval: 15 * 60_000, max: 5 });
+const limiter = rateLimit({ interval: 15 * 60_000, max: 5, prefix: "admin-login" });
 
 export async function POST(req: NextRequest) {
     try {
-        if (!limiter.check(req).success) {
+        if (!(await limiter.check(req)).success) {
             return NextResponse.json({ error: "Too many attempts. Please wait and try again." }, { status: 429 });
         }
         const body = await req.json();

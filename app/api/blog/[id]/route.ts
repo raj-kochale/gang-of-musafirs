@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import BlogPost from "@/lib/models/BlogPost";
+import { invalidatePublicBlogPosts } from "@/lib/publicContent";
 
 // PUT – update a blog post
 export async function PUT(
@@ -32,6 +33,7 @@ export async function PUT(
             body.publishedAt = new Date();
         }
 
+        const previous = await BlogPost.findById(id).select("slug").lean();
         const updated = await BlogPost.findByIdAndUpdate(id, body, {
             new: true,
             runValidators: true,
@@ -43,6 +45,8 @@ export async function PUT(
                 { status: 404 }
             );
         }
+
+        await invalidatePublicBlogPosts([previous?.slug, updated.slug]);
 
         return NextResponse.json({
             post: { ...updated, _id: String(updated._id) },
@@ -76,6 +80,8 @@ export async function DELETE(
                 { status: 404 }
             );
         }
+
+        await invalidatePublicBlogPosts([deleted.slug]);
 
         return NextResponse.json({ message: "Post deleted" });
     } catch (err: unknown) {

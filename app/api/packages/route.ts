@@ -1,29 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import PackageModel from "@/lib/models/Package";
-import { packages as staticPackages } from "@/lib/data";
+import { getPublicPackages, invalidatePublicPackages } from "@/lib/publicContent";
 
 // GET all packages
 export async function GET() {
-    try {
-        const db = await connectDB();
-        if (db) {
-            const pkgs = await PackageModel.find({}).sort({ createdAt: -1 }).lean();
-            if (pkgs.length > 0) {
-                const serialised = pkgs.map((p) => ({
-                    ...p,
-                    _id: String(p._id),
-                    id: String(p._id),
-                }));
-                return NextResponse.json({ packages: serialised, source: "db" });
-            }
-        }
-        // fallback to static data
-        return NextResponse.json({ packages: staticPackages, source: "static" });
-    } catch (err) {
-        console.error("GET /api/packages error:", err);
-        return NextResponse.json({ packages: staticPackages, source: "static" });
-    }
+    return NextResponse.json(await getPublicPackages());
 }
 
 // POST – create new package
@@ -48,6 +30,7 @@ export async function POST(req: NextRequest) {
         }
 
         const pkg = await PackageModel.create(body);
+        await invalidatePublicPackages();
         return NextResponse.json(
             { package: { ...pkg.toObject(), _id: String(pkg._id), id: String(pkg._id) } },
             { status: 201 }

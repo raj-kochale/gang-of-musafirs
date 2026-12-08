@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import PackageModel from "@/lib/models/Package";
+import { invalidatePublicPackages } from "@/lib/publicContent";
 
 // PUT – update a package
 export async function PUT(
@@ -33,6 +34,8 @@ export async function PUT(
             return NextResponse.json({ error: "Package not found" }, { status: 404 });
         }
 
+        await invalidatePublicPackages();
+
         return NextResponse.json({
             package: { ...updated, _id: String(updated._id), id: String(updated._id) },
         });
@@ -60,6 +63,8 @@ export async function DELETE(
         if (!deleted) {
             return NextResponse.json({ error: "Package not found" }, { status: 404 });
         }
+
+        await invalidatePublicPackages();
 
         return NextResponse.json({ message: "Package deleted successfully" });
     } catch (err: unknown) {

@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
-import { connectDB } from "@/lib/mongodb";
-import BlogPostModel from "@/lib/models/BlogPost";
+import { getPublishedBlogPost } from "@/lib/publicContent";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Calendar, Clock, ArrowLeft, Tag, MessageCircle } from "lucide-react";
@@ -13,11 +12,7 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
-    await connectDB();
-    const post = await BlogPostModel.findOne({
-        slug,
-        isPublished: true,
-    }).lean();
+    const post = await getPublishedBlogPost(slug);
 
     if (!post) return { title: "Post Not Found" };
 
@@ -35,11 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BlogPostPage({ params }: Props) {
     const { slug } = await params;
-    await connectDB();
-    const post = await BlogPostModel.findOne({
-        slug,
-        isPublished: true,
-    }).lean();
+    const post = await getPublishedBlogPost(slug);
 
     if (!post) return notFound();
 

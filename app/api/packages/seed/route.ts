@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import PackageModel from "@/lib/models/Package";
 import { packages as staticPackages } from "@/lib/data";
+import { invalidatePublicPackages } from "@/lib/publicContent";
 
 // POST /api/packages/seed – migrate static data to MongoDB
 export async function POST() {
@@ -24,6 +25,7 @@ export async function POST() {
 
         // Mongoose's strict schema drops the static-only `id` field.
         const inserted = await PackageModel.insertMany(staticPackages);
+        await invalidatePublicPackages();
 
         return NextResponse.json({
             message: `Successfully seeded ${inserted.length} packages`,
