@@ -625,7 +625,7 @@ export default function PackageDetailPage({
                   {showForm ? "Hide Form" : "Enquire Now"}
                 </button>
                 <a
-                  href={`https://wa.me/917354177879?text=Hi!%20I%27m%20interested%20in%20the%20${encodeURIComponent(pkg.name)}%20package.%20Please%20share%20more%20details.`}
+                  href={`https://wa.me/919423889556?text=Hi!%20I%27m%20interested%20in%20the%20${encodeURIComponent(pkg.name)}%20package.%20Please%20share%20more%20details.`}
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{
@@ -674,7 +674,7 @@ export default function PackageDetailPage({
       </main>
 
       <a
-        href="https://wa.me/917354177879"
+        href="https://wa.me/919423889556"
         target="_blank"
         rel="noopener noreferrer"
         className="whatsapp-float"

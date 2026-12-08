@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Send, CheckCircle, Loader2 } from "lucide-react";
 
-const WHATSAPP_NUMBER = "917354177879";
+const WHATSAPP_NUMBER = "919423889556";
 
 type FormData = {
   fullName: string;

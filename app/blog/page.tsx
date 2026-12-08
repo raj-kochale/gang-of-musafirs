@@ -121,7 +121,7 @@ export default async function BlogPage() {
             </main>
 
             <a
-                href="https://wa.me/917354177879"
+                href="https://wa.me/919423889556"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="whatsapp-float"

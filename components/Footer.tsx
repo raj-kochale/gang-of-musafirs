@@ -29,7 +29,7 @@ const socials = [
   {
     icon: MessageCircle,
     label: "WhatsApp",
-    href: "https://wa.me/917354177879",
+    href: "https://wa.me/919423889556",
     color: "#25D366",
   },
   {
@@ -177,8 +177,8 @@ export default function Footer() {
             </h4>
             <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
               {[
-                { icon: Phone, text: "+91 73541 77879", href: "tel:+917354177879" },
-                { icon: Mail, text: "rpkochale@gmail.com", href: "mailto:rpkochale@gmail.com" },
+                { icon: Phone, text: "+91 94238 89556", href: "tel:+919423889556" },
+                { icon: Mail, text: "gangofmusafirs@gmail.com", href: "mailto:gangofmusafirs@gmail.com" },
                 { icon: MapPin, text: "India", href: "#" },
               ].map((item) => (
                 <a

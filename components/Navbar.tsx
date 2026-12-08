@@ -126,7 +126,7 @@ export default function Navbar() {
           <ThemeToggle />
           <UserMenu />
           <a
-            href="https://wa.me/917354177879?text=Hi!%20I%27d%20like%20to%20plan%20a%20trip%20with%20GangOfMusafirs"
+            href="https://wa.me/919423889556?text=Hi!%20I%27d%20like%20to%20plan%20a%20trip%20with%20GangOfMusafirs"
             target="_blank"
             rel="noopener noreferrer"
             className="btn-primary"
@@ -186,7 +186,7 @@ export default function Navbar() {
             </Link>
           ))}
           <a
-            href="https://wa.me/917354177879?text=Hi!%20I%27d%20like%20to%20plan%20a%20trip%20with%20GangOfMusafirs"
+            href="https://wa.me/919423889556?text=Hi!%20I%27d%20like%20to%20plan%20a%20trip%20with%20GangOfMusafirs"
             target="_blank"
             rel="noopener noreferrer"
             className="btn-primary"

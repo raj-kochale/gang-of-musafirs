@@ -153,7 +153,7 @@ export default function PackagesPage() {
             We build fully custom trips too. Tell us your dream destination, dates, and budget — we&apos;ll handle it all.
           </p>
           <a
-            href="https://wa.me/917354177879?text=Hi!%20I%20want%20to%20plan%20a%20custom%20trip%20with%20GangOfMusafirs"
+            href="https://wa.me/919423889556?text=Hi!%20I%20want%20to%20plan%20a%20custom%20trip%20with%20GangOfMusafirs"
             target="_blank"
             rel="noopener noreferrer"
             className="btn-primary"
@@ -165,7 +165,7 @@ export default function PackagesPage() {
       </section>
 
       <a
-        href="https://wa.me/917354177879"
+        href="https://wa.me/919423889556"
         target="_blank"
         rel="noopener noreferrer"
         className="whatsapp-float"

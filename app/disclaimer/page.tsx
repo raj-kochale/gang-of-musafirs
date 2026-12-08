@@ -20,7 +20,7 @@ export default function DisclaimerPage() {
 
       <h2>Images and descriptions</h2>
       <p>
-        Photos and illustrations may be representative of a destination or experience and may not depict the exact accommodation, activity, or conditions for your dates. We use images and other materials we believe we are permitted to display. If you believe material on this website infringes your rights, contact us at <a href="mailto:rpkochale@gmail.com">rpkochale@gmail.com</a> with the relevant page and details so we can review it.
+        Photos and illustrations may be representative of a destination or experience and may not depict the exact accommodation, activity, or conditions for your dates. We use images and other materials we believe we are permitted to display. If you believe material on this website infringes your rights, contact us at <a href="mailto:gangofmusafirs@gmail.com">gangofmusafirs@gmail.com</a> with the relevant page and details so we can review it.
       </p>
 
       <h2>External links and services</h2>
@@ -30,7 +30,7 @@ export default function DisclaimerPage() {
 
       <h2>Contact</h2>
       <p>
-        For questions about this disclaimer or a specific trip, email <a href="mailto:rpkochale@gmail.com">rpkochale@gmail.com</a> or call <a href="tel:+917354177879">+91 73541 77879</a>.
+        For questions about this disclaimer or a specific trip, email <a href="mailto:gangofmusafirs@gmail.com">gangofmusafirs@gmail.com</a> or call <a href="tel:+919423889556">+91 94238 89556</a>.
       </p>
     </LegalPage>
   );

@@ -57,7 +57,7 @@ export default function TermsAndConditionsPage() {
 
       <h2>Changes and contact</h2>
       <p>
-        We may update these terms from time to time; the latest revision date appears at the top of this page. Changes apply prospectively and do not remove rights attached to an already confirmed booking. For booking or terms questions, email <a href="mailto:rpkochale@gmail.com">rpkochale@gmail.com</a> or call <a href="tel:+917354177879">+91 73541 77879</a>.
+        We may update these terms from time to time; the latest revision date appears at the top of this page. Changes apply prospectively and do not remove rights attached to an already confirmed booking. For booking or terms questions, email <a href="mailto:gangofmusafirs@gmail.com">gangofmusafirs@gmail.com</a> or call <a href="tel:+919423889556">+91 94238 89556</a>.
       </p>
     </LegalPage>
   );

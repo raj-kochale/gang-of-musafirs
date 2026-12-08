@@ -9,22 +9,22 @@ const contactInfo = [
   {
     icon: Phone,
     label: "Phone",
-    value: "+91 73541 77879",
-    href: "tel:+917354177879",
+    value: "+91 94238 89556",
+    href: "tel:+919423889556",
     color: "#C05C3A",
   },
   {
     icon: Mail,
     label: "Email",
-    value: "rpkochale@gmail.com",
-    href: "mailto:rpkochale@gmail.com",
+    value: "gangofmusafirs@gmail.com",
+    href: "mailto:gangofmusafirs@gmail.com",
     color: "#F4845F",
   },
   {
     icon: MessageCircle,
     label: "WhatsApp",
     value: "Chat instantly",
-    href: "https://wa.me/917354177879",
+    href: "https://wa.me/919423889556",
     color: "#25D366",
   },
   {
@@ -192,7 +192,7 @@ export default function ContactPage() {
                 Skip the form and reach us instantly on WhatsApp. Available 9 AM – 10 PM daily.
               </p>
               <a
-                href="https://wa.me/917354177879?text=Hi%20GangOfMusafirs!%20I%27d%20like%20to%20plan%20a%20trip."
+                href="https://wa.me/919423889556?text=Hi%20GangOfMusafirs!%20I%27d%20like%20to%20plan%20a%20trip."
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
@@ -226,7 +226,7 @@ export default function ContactPage() {
       </main>
 
       <a
-        href="https://wa.me/917354177879"
+        href="https://wa.me/919423889556"
         target="_blank"
         rel="noopener noreferrer"
         className="whatsapp-float"

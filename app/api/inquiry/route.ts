@@ -88,7 +88,7 @@ async function sendUserConfirmation(data: {
         auth: { user: emailUser, pass: emailPass },
     });
 
-    const whatsapp = process.env.WHATSAPP_NUMBER || "7354177879";
+    const whatsapp = process.env.WHATSAPP_NUMBER || "9423889556";
 
     const html = `
     <div style="font-family: 'Segoe UI', sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; background: #FFFAF7; border-radius: 12px;">

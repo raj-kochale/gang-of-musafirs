@@ -102,7 +102,7 @@ async function sendBookingConfirmation(booking: any) {
         auth: { user: emailUser, pass: emailPass },
     });
 
-    const whatsapp = process.env.WHATSAPP_NUMBER || "7354177879";
+    const whatsapp = process.env.WHATSAPP_NUMBER || "9423889556";
     const date = new Date(booking.createdAt).toLocaleDateString("en-IN", {
         day: "numeric",
         month: "short",

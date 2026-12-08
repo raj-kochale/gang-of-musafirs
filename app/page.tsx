@@ -166,7 +166,7 @@ export default function HomePage() {
                 Explore Packages <ArrowRight size={18} />
               </Link>
               <a
-                href="https://wa.me/917354177879?text=Hi!%20I%27d%20like%20to%20know%20more%20about%20GangOfMusafirs%20trips"
+                href="https://wa.me/919423889556?text=Hi!%20I%27d%20like%20to%20know%20more%20about%20GangOfMusafirs%20trips"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-secondary"
@@ -816,7 +816,7 @@ export default function HomePage() {
                 Plan My Trip <ArrowRight size={18} />
               </Link>
               <a
-                href="https://wa.me/917354177879"
+                href="https://wa.me/919423889556"
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
@@ -845,7 +845,7 @@ export default function HomePage() {
 
       {/* ─── FLOATING WHATSAPP ─── */}
       <a
-        href="https://wa.me/917354177879?text=Hi%20GangOfMusafirs!%20I%27d%20like%20to%20plan%20a%20trip."
+        href="https://wa.me/919423889556?text=Hi%20GangOfMusafirs!%20I%27d%20like%20to%20plan%20a%20trip."
         target="_blank"
         rel="noopener noreferrer"
         className="whatsapp-float"
